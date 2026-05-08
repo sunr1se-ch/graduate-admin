@@ -32,14 +32,23 @@ public class AchievementController {
 
     @PostMapping
     public Result<Boolean> save(@Valid @RequestBody Achievement achievement) {
-        // 强制使用当前登录用户的 ID，防止越权写入他人数据
-        achievement.setUserId(SecurityUtils.getCurrentUserId());
-        return Result.success(achievementService.saveOrUpdate(achievement));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        try {
+            return Result.success(achievementService.saveWithOwnerCheck(achievement, userId, role));
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
-        // 删除当前登录用户的成果记录
-        return Result.success(achievementService.removeById(id));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        try {
+            return Result.success(achievementService.deleteWithOwnerCheck(id, userId, role));
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
     }
 }

@@ -1,19 +1,12 @@
-# Build stage
-FROM maven:3.9-eclipse-temurin-17 AS build
-
+FROM maven:3.8-openjdk-11 AS builder
 WORKDIR /app
-# Build package (dependencies will be downloaded automatically)
-COPY settings.xml .
 COPY pom.xml .
-RUN mvn -s settings.xml dependency:go-offline -B
-
+RUN mvn dependency:go-offline -B
 COPY src ./src
-# Build package
-RUN mvn -s settings.xml package -DskipTests
+RUN mvn package -DskipTests -B
 
-# Run stage
-FROM eclipse-temurin:17-jre
+FROM openjdk:11-jre-slim
 WORKDIR /app
-COPY --from=build /app/target/*.jar app.jar
+COPY --from=builder /app/target/*.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

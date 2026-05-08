@@ -32,14 +32,23 @@ public class WeeklyReportController {
 
     @PostMapping
     public Result<Boolean> save(@Valid @RequestBody WeeklyReport weeklyReport) {
-        // 强制使用当前登录用户的 ID，防止越权写入他人数据
-        weeklyReport.setUserId(SecurityUtils.getCurrentUserId());
-        return Result.success(weeklyReportService.saveOrUpdate(weeklyReport));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        try {
+            return Result.success(weeklyReportService.saveWithOwnerCheck(weeklyReport, userId, role));
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
-        // 删除当前登录用户的周报
-        return Result.success(weeklyReportService.removeById(id));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        try {
+            return Result.success(weeklyReportService.deleteWithOwnerCheck(id, userId, role));
+        } catch (RuntimeException e) {
+            return Result.error(e.getMessage());
+        }
     }
 }

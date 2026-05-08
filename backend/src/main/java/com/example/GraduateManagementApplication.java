@@ -24,7 +24,6 @@ public class GraduateManagementApplication {
                     String hash = passwordEncoder.encode("123456");
                     user.setPassword(hash);
                     userService.updateById(user);
-                    System.out.println("DEBUG: Initialized/Fixed password for user: [" + user.getUsername() + "]");
                 }
             });
         };
