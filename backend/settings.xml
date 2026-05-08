@@ -4,10 +4,34 @@
           xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
     <mirrors>
         <mirror>
-            <id>aliyunmaven</id>
+            <id>tencentmaven</id>
             <mirrorOf>*</mirrorOf>
-            <name>aliyun maven</name>
-            <url>https://maven.aliyun.com/repository/public</url>
+            <name>tencent cloud maven</name>
+            <url>https://mirrors.cloud.tencent.com/nexus/repository/maven-public/</url>
         </mirror>
     </mirrors>
+    <profiles>
+        <profile>
+            <id>fallback-central</id>
+            <repositories>
+                <repository>
+                    <id>central</id>
+                    <url>https://repo.maven.apache.org/maven2/</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>false</enabled></snapshots>
+                </repository>
+            </repositories>
+            <pluginRepositories>
+                <pluginRepository>
+                    <id>central</id>
+                    <url>https://repo.maven.apache.org/maven2/</url>
+                    <releases><enabled>true</enabled></releases>
+                    <snapshots><enabled>false</enabled></snapshots>
+                </pluginRepository>
+            </pluginRepositories>
+        </profile>
+    </profiles>
+    <activeProfiles>
+        <activeProfile>fallback-central</activeProfile>
+    </activeProfiles>
 </settings>

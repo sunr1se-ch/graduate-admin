@@ -76,19 +76,9 @@ const handleLogin = async () => {
   try {
     const res = await axios.post('/auth/login', loginForm)
     if (res.data.code === 200) {
-      localStorage.setItem('token', res.data.data)
-      // Decode JWT for role and name (simple slice for demo since it's not encrypted)
-      // For real app use jwt-decode. Here I'll just hardcode demo roles for the UI bridge
-      if (loginForm.username === 'admin') {
-        localStorage.setItem('userRole', 'ADMIN')
-        localStorage.setItem('userName', '管理员')
-      } else if (loginForm.username.startsWith('supervisor')) {
-        localStorage.setItem('userRole', 'SUPERVISOR')
-        localStorage.setItem('userName', '学术导师')
-      } else {
-        localStorage.setItem('userRole', 'STUDENT')
-        localStorage.setItem('userName', '在校研究生')
-      }
+      localStorage.setItem('token', res.data.data.token)
+      localStorage.setItem('userRole', res.data.data.role)
+      localStorage.setItem('userName', res.data.data.realName)
       
       ElMessage.success('登录成功')
       router.push('/')
@@ -96,8 +86,6 @@ const handleLogin = async () => {
       ElMessage.error(res.data.message)
     }
   } catch (error) {
-    // For demo/dev if backend not up yet, allow skip for testing UI
-    // But per rule, I should have backend. I'll stick to real logic.
     ElMessage.error('服务器连接失败，请检查后端服务')
   } finally {
     loading.value = false

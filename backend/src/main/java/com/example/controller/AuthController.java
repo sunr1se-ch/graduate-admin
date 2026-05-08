@@ -1,6 +1,7 @@
 package com.example.controller;
 
 import com.example.common.Result;
+import com.example.dto.LoginResponse;
 import com.example.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
@@ -15,10 +16,10 @@ public class AuthController {
     private UserService userService;
 
     @PostMapping("/login")
-    public Result<String> login(@RequestBody Map<String, String> params) {
-        String token = userService.login(params.get("username"), params.get("password"));
-        if (token != null) {
-            return Result.success(token);
+    public Result<LoginResponse> login(@RequestBody Map<String, String> params) {
+        LoginResponse response = userService.login(params.get("username"), params.get("password"));
+        if (response != null) {
+            return Result.success(response);
         }
         return Result.error("用户名或密码错误");
     }

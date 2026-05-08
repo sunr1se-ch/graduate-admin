@@ -32,14 +32,15 @@ public class PaperReadingController {
 
     @PostMapping
     public Result<Boolean> save(@Valid @RequestBody PaperReading paperReading) {
-        // 强制使用当前登录用户的 ID，防止越权写入他人数据
-        paperReading.setUserId(SecurityUtils.getCurrentUserId());
-        return Result.success(paperReadingService.saveOrUpdate(paperReading));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        return Result.success(paperReadingService.saveWithOwnerCheck(paperReading, userId, role));
     }
 
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
-        // 删除当前登录用户的论文阅读记录
-        return Result.success(paperReadingService.removeById(id));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        return Result.success(paperReadingService.deleteWithOwnerCheck(id, userId, role));
     }
 }
