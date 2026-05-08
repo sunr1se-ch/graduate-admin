@@ -1,17 +1,14 @@
 package com.example.controller;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.example.common.Result;
 import com.example.entity.User;
 import com.example.service.UserService;
-import cn.hutool.core.util.StrUtil;
+import com.example.util.SecurityUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-
-import javax.validation.Valid;
 
 @RestController
 @RequestMapping("/api/users")
@@ -25,41 +22,44 @@ public class UserController {
 
     @GetMapping
     public Result<List<User>> list() {
-        return Result.success(userService.list());
+        String role = SecurityUtils.getCurrentUserRole();
+        if (!"ADMIN".equals(role)) {
+            return Result.error(403, "无权限访问");
+        }
+        List<User> users = userService.list();
+        users.forEach(u -> u.setPassword(null));
+        return Result.success(users);
     }
 
     @PostMapping
-    public Result<Boolean> save(@Valid @RequestBody User user) {
-        // Essential validations
-        if (StrUtil.isBlank(user.getUsername())) {
-            return Result.error("用户名不能为空");
+    public Result<Boolean> save(@RequestBody User user) {
+        String role = SecurityUtils.getCurrentUserRole();
+        if (!"ADMIN".equals(role)) {
+            return Result.error(403, "无权限操作");
         }
-        if (StrUtil.isBlank(user.getRealName())) {
-            return Result.error("真实姓名不能为空");
+        if (user.getId() == null) {
+            if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+                user.setPassword(passwordEncoder.encode(user.getPassword()));
+            }
+        } else {
+            User existing = userService.getById(user.getId());
+            if (existing != null) {
+                if (user.getPassword() != null && !user.getPassword().isEmpty()) {
+                    user.setPassword(passwordEncoder.encode(user.getPassword()));
+                } else {
+                    user.setPassword(existing.getPassword());
+                }
+            }
         }
-
-        // Hash password if provided (for new user or update)
-        if (StrUtil.isNotBlank(user.getPassword())) {
-            user.setPassword(passwordEncoder.encode(user.getPassword()));
-        } else if (user.getId() == null) {
-            return Result.error("密码不能为空");
-        }
-
-        // Duplicate username check
-        LambdaQueryWrapper<User> query = new LambdaQueryWrapper<>();
-        query.eq(User::getUsername, user.getUsername());
-        if (user.getId() != null) {
-            query.ne(User::getId, user.getId());
-        }
-        if (userService.count(query) > 0) {
-            return Result.error("用户名已存在");
-        }
-
         return Result.success(userService.saveOrUpdate(user));
     }
 
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
+        String role = SecurityUtils.getCurrentUserRole();
+        if (!"ADMIN".equals(role)) {
+            return Result.error(403, "无权限操作");
+        }
         return Result.success(userService.removeById(id));
     }
 }

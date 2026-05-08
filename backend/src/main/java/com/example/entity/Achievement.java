@@ -1,10 +1,7 @@
 package com.example.entity;
 
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
-import javax.validation.constraints.NotBlank;
 import javax.validation.constraints.NotNull;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -12,22 +9,25 @@ import java.time.LocalDateTime;
 @Data
 @TableName("achievement")
 public class Achievement {
+
     @TableId(type = IdType.AUTO)
     private Long id;
+
+    @TableField("user_id")
     private Long userId;
 
-    @NotBlank(message = "成果类型不能为空")
-    private String type; // PAPER, PATENT, SOFTWARE
+    @NotNull(message = "成果类型不能为空")
+    private String type;
 
-    @NotBlank(message = "成果名称不能为空")
+    @NotNull(message = "成果名称不能为空")
     private String title;
 
-    @NotBlank(message = "当前状态不能为空")
     private String status;
 
-    @NotNull(message = "获得日期不能为空")
     private LocalDate date;
 
     private String description;
+
+    @TableField("created_at")
     private LocalDateTime createdAt;
 }

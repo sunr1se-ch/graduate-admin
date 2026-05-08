@@ -15,10 +15,10 @@ public class AuthController {
     private UserService userService;
 
     @PostMapping("/login")
-    public Result<String> login(@RequestBody Map<String, String> params) {
-        String token = userService.login(params.get("username"), params.get("password"));
-        if (token != null) {
-            return Result.success(token);
+    public Result<Map<String, Object>> login(@RequestBody Map<String, String> params) {
+        Map<String, Object> loginResult = userService.login(params.get("username"), params.get("password"));
+        if (loginResult != null) {
+            return Result.success(loginResult);
         }
         return Result.error("用户名或密码错误");
     }
