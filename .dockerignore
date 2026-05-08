@@ -1,0 +1,8 @@
+node_modules
+dist
+target
+*.jar
+.git
+.idea
+.vscode
+.DS_Store

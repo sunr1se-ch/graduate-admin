@@ -1,0 +1,29 @@
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Node
+node_modules/
+dist/
+build/
+.npm
+npm-debug.log*
+
+# Java
+target/
+*.class
+*.jar
+*.war
+*.ear
+.mvn/
+.gradle/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker
+*.data
+volumes/

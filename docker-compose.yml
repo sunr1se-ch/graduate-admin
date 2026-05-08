@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  db:
+    image: mysql:8.0
+    container_name: graduate_db
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: graduate_management
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    ports:
+      - "33306:3306"
+    healthcheck:
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost" ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - graduate_db_data:/var/lib/mysql
+    networks:
+      - graduate_network
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: graduate_backend
+    ports:
+      - "8202:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://db:3306/graduate_management?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - graduate_network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: graduate_frontend
+    ports:
+      - "3202:80"
+    depends_on:
+      - backend
+    networks:
+      - graduate_network
+
+networks:
+  graduate_network:
+    driver: bridge
+
+volumes:
+  graduate_db_data:
