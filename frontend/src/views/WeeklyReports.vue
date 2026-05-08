@@ -138,9 +138,17 @@ const handleSave = async () => {
 
 const handleDelete = (report) => {
   ElMessageBox.confirm('确定删除该周报吗？').then(async () => {
-    await axios.delete(`/api/weekly-reports/${report.id}`)
-    ElMessage.success('已删除')
-    fetchReports()
+    try {
+      const res = await axios.delete(`/api/weekly-reports/${report.id}`)
+      if (res.data.code === 200) {
+        ElMessage.success('已删除')
+        fetchReports()
+      } else {
+        ElMessage.error(res.data.message || '删除失败')
+      }
+    } catch (e) {
+      ElMessage.error(e.response?.data?.message || '删除失败')
+    }
   })
 }
 

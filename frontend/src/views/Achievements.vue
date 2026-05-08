@@ -127,9 +127,17 @@ const handleSave = async () => {
 
 const handleDelete = (item) => {
   ElMessageBox.confirm('确定删除该成果吗？').then(async () => {
-    await axios.delete(`/api/achievements/${item.id}`)
-    ElMessage.success('删除成功')
-    fetchAchievements()
+    try {
+      const res = await axios.delete(`/api/achievements/${item.id}`)
+      if (res.data.code === 200) {
+        ElMessage.success('删除成功')
+        fetchAchievements()
+      } else {
+        ElMessage.error(res.data.message || '删除失败')
+      }
+    } catch (e) {
+      ElMessage.error(e.response?.data?.message || '删除失败')
+    }
   })
 }
 

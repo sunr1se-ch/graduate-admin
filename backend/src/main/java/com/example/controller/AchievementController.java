@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-import javax.validation.Valid;
+import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/achievements")
@@ -32,14 +32,26 @@ public class AchievementController {
 
     @PostMapping
     public Result<Boolean> save(@Valid @RequestBody Achievement achievement) {
-        // 强制使用当前登录用户的 ID，防止越权写入他人数据
-        achievement.setUserId(SecurityUtils.getCurrentUserId());
-        return Result.success(achievementService.saveOrUpdate(achievement));
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        try {
+            if ("STUDENT".equals(role)) {
+                return Result.success(achievementService.saveWithOwnershipCheck(achievement, userId));
+            }
+            achievement.setUserId(userId);
+            return Result.success(achievementService.saveOrUpdate(achievement));
+        } catch (RuntimeException e) {
+            return Result.error(403, e.getMessage());
+        }
     }
 
     @DeleteMapping("/{id}")
     public Result<Boolean> delete(@PathVariable Long id) {
-        // 删除当前登录用户的成果记录
+        Long userId = SecurityUtils.getCurrentUserId();
+        String role = SecurityUtils.getCurrentUserRole();
+        if ("STUDENT".equals(role) && !achievementService.isOwner(id, userId)) {
+            return Result.error(403, "无权删除他人记录");
+        }
         return Result.success(achievementService.removeById(id));
     }
 }

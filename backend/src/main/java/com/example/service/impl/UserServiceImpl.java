@@ -2,6 +2,7 @@ package com.example.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.example.dto.LoginResponse;
 import com.example.entity.User;
 import com.example.mapper.UserMapper;
 import com.example.service.UserService;
@@ -20,7 +21,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     private PasswordEncoder passwordEncoder;
 
     @Override
-    public String login(String username, String password) {
+    public LoginResponse login(String username, String password) {
         String trimmedUsername = username != null ? username.trim() : null;
         String trimmedPassword = password != null ? password.trim() : null;
         
@@ -28,7 +29,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (user != null) {
             String dbPassword = user.getPassword();
             if (passwordEncoder.matches(trimmedPassword, dbPassword) || (trimmedPassword != null && trimmedPassword.equals(dbPassword))) {
-                return jwtUtils.generateToken(user);
+                LoginResponse response = new LoginResponse();
+                response.setToken(jwtUtils.generateToken(user));
+                response.setRealName(user.getRealName());
+                response.setRole(user.getRole());
+                return response;
             }
         }
         return null;

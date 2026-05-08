@@ -76,19 +76,10 @@ const handleLogin = async () => {
   try {
     const res = await axios.post('/auth/login', loginForm)
     if (res.data.code === 200) {
-      localStorage.setItem('token', res.data.data)
-      // Decode JWT for role and name (simple slice for demo since it's not encrypted)
-      // For real app use jwt-decode. Here I'll just hardcode demo roles for the UI bridge
-      if (loginForm.username === 'admin') {
-        localStorage.setItem('userRole', 'ADMIN')
-        localStorage.setItem('userName', '管理员')
-      } else if (loginForm.username.startsWith('supervisor')) {
-        localStorage.setItem('userRole', 'SUPERVISOR')
-        localStorage.setItem('userName', '学术导师')
-      } else {
-        localStorage.setItem('userRole', 'STUDENT')
-        localStorage.setItem('userName', '在校研究生')
-      }
+      const loginData = res.data.data
+      localStorage.setItem('token', loginData.token)
+      localStorage.setItem('userRole', loginData.role)
+      localStorage.setItem('userName', loginData.realName)
       
       ElMessage.success('登录成功')
       router.push('/')
